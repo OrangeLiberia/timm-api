@@ -121,6 +121,25 @@
     font-size: 14px;
   }
 
+  .sidebar-resources {
+    display: grid;
+    gap: 6px;
+    padding: 10px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .sidebar-resources a {
+    color: var(--sidebar-text);
+    font-size: 12px;
+    text-decoration: none;
+  }
+
+  .sidebar-resources a:hover,
+  .sidebar-resources a:focus-visible {
+    color: white;
+    text-decoration: underline;
+  }
+
   .sidebar-stats {
     padding: 8px 16px;
     display: flex;
@@ -851,6 +870,10 @@
       <input type="text" id="searchInput" placeholder="Search APIs…" oninput="filterApis(this.value)">
     </div>
   </div>
+  <nav class="sidebar-resources" aria-label="PIN encryption resources">
+    <a href="https://github.com/OrangeLiberia/timm-api/blob/main/general/pin_encryption.md" target="_blank" rel="noopener noreferrer">PIN encryption guide</a>
+    <a href="certificates/timm_api.cer" download="timm_api.cer">Download encryption certificate</a>
+  </nav>
   <div class="sidebar-stats">
     <span class="stat-badge"><span id="totalCount">0</span> APIs</span>
     <span class="stat-badge"><span id="multiVerbCount">0</span> multi-verb</span>
