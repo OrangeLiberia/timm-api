@@ -2,17 +2,6 @@
 
 Use this guide to encrypt PIN values for API parameters such as `PayerPINENC`, `MERCHPINENC` and `BILLERPINENC`. Send the complete CMS EnvelopedData message as one Base64 string in the parameter named by the endpoint documentation.
 
-## Production service
-
-| Setting | Value |
-|---------|-------|
-| HTTPS service port | `11003` |
-| HTTPS URL | `https://192.168.19.200:11003/` |
-| API user | To be provided later |
-| API password | To be provided later |
-
-API caller authentication is required in addition to the encrypted PIN. See [Authentication](authentication.md) and [Service Parameters](service_parameters.md).
-
 ## Certificate and public key
 
 - [Download the production certificate: timm_api.cer](../certificates/timm_api.cer)
