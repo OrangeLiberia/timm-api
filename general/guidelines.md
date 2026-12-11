@@ -42,10 +42,8 @@ within the action definition.
 Reply definition
 Presents one or several tables where the objects that are being returned by the API are defined.
 Data Encryption
-For some case scenarios in case of sensitive data is being sent Encryption of that data, might be required and/or
-suggested. In this case scenario we employ the PKCS#7/CMS encryption (RFC 5652: Cryptographic Message Syntax
-(CMS) (rfc-editor.org)) of the AES key, allow the sender to encrypt the data with the public keys provided in this
-document.
+For PINENC parameters, encrypt the PIN using CMS EnvelopedData (RFC 5652) and send the complete message as Base64.
+See [PIN Encryption with CMS](pin_encryption.md) for the production certificate and caller examples.
 MSISDN Pseudonymize
 As per request MSISDN pseudonymization can be enabled for an API username. For this to work it needs to work with
 in compliance with Header Enrichment.

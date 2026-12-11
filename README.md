@@ -28,6 +28,7 @@ Open [`api_explorer.html`](https://orangeliberia.github.io/timm-api/api_explorer
 ├── general/
 │   ├── introduction.md           ← System overview
 │   ├── service_parameters.md     ← Production & Dev/Test endpoints
+│   ├── pin_encryption.md        ← PINENC encryption and production certificate
 │   ├── guidelines.md             ← Calling conventions & best practices
 │   ├── authentication.md         ← Auth object documentation
 │   ├── webhooks.md               ← Webhooks & callbacks guide
@@ -111,7 +112,7 @@ curl -k -X GET \
 
 ## 🔒 Data Encryption
 
-For sensitive data, the system supports **PKCS#7/CMS encryption (RFC 5652)** using the provided public keys for each environment. See `general/service_parameters.md` for public key details.
+For PINENC parameters, see [PIN Encryption with CMS](general/pin_encryption.md) for the production certificate, public key, encryption format and OpenSSL/PowerShell examples. Download [timm_api.cer](certificates/timm_api.cer), or see [Service Parameters](general/service_parameters.md) for environment details.
 
 ---
 
