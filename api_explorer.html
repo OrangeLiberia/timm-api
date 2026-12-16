@@ -589,7 +589,8 @@
     gap: 5px;
   }
 
-  .param-input-group input {
+  .param-input-group input,
+  .param-input-group select {
     padding: 8px 10px;
     border: 1px solid var(--border);
     border-radius: 6px;
@@ -601,7 +602,8 @@
     font-family: 'SF Mono', 'Fira Code', monospace;
   }
 
-  .param-input-group input:focus {
+  .param-input-group input:focus,
+  .param-input-group select:focus {
     border-color: var(--orange);
     background: white;
   }
@@ -1194,6 +1196,17 @@ function renderApiDetail(api) {
           </div>
         </div>
         ${verbTabsHtml}
+        ${api.request_locations ? `
+          <div class="param-inputs">
+            <div class="param-input-group">
+              <label for="requestLocation">Request format</label>
+              <select id="requestLocation" onchange="regenerateCurl()">
+                <option value="query">Query string</option>
+                <option value="body">JSON body</option>
+              </select>
+            </div>
+          </div>
+        ` : ''}
 
         <!-- Auth inputs -->
         <div class="auth-inputs">
@@ -1326,7 +1339,9 @@ function regenerateCurl() {
   const tlsOption = api.curl_insecure === false ? '' : ' -k';
   const acceptOption = api.accept_json ? ' -H "Accept: application/json"' : '';
 
-  if (verb === 'GET' || verb === 'DELETE') {
+  const useJsonBody = api.request_locations?.includes('body') && document.getElementById('requestLocation')?.value === 'body';
+
+  if ((verb === 'GET' || verb === 'DELETE') && !useJsonBody) {
     const queryParts = [`auth:user=${encodeURIComponent(authUser)}`, `auth:pwd=${encodeURIComponent(authPwd)}`];
     const prefix = api.query_parameter_prefix ?? 'param:';
     Object.entries(paramValues).forEach(([k, v]) => {
@@ -4253,5 +4268,188 @@ window._APIS_DATA.push({
 });
 </script>
 <!-- END ADMIN ACCOUNT DOCUMENTATION -->
+<!-- BEGIN TRIPLEA ACCOUNT DOCUMENTATION -->
+<script>
+window._APIS_DATA.push({
+  "name": "TripleA/Account",
+  "slug": "TripleA_Account",
+  "url": "INT/v1/TripleA/Account",
+  "description": "This method returns the TripleA account number, current package and expiration date for an account.",
+  "documentation_url": "apis/TripleA_Account.md",
+  "verbs": [
+    {
+      "verb": "GET",
+      "description": "Allows for a caller to get TripleA account information"
+    }
+  ],
+  "params": [
+    {
+      "name": "account",
+      "type": "String",
+      "required": true,
+      "way": "Mandatory",
+      "description": "TripleA account identifier to query. Preserve the prefix and leading zeros.",
+      "example_value": "F000001"
+    }
+  ],
+  "reply_fields": [
+    {
+      "name": "exec_code",
+      "type": "Integer",
+      "description": "200 indicates a successful lookup; negative on failure."
+    },
+    {
+      "name": "exec_msg",
+      "type": "String",
+      "description": "Execution message."
+    },
+    {
+      "name": "resultset",
+      "type": "Object",
+      "description": "Account information on success; absent in the supplied error response."
+    },
+    {
+      "name": "resultset.EXECTXT",
+      "type": "String",
+      "description": "Account expiration status message."
+    },
+    {
+      "name": "resultset.ACCOUNTNUMBER",
+      "type": "String",
+      "description": "Account number returned by TripleA."
+    },
+    {
+      "name": "resultset.CURRENTPACKAGE",
+      "type": "String",
+      "description": "Current package name."
+    },
+    {
+      "name": "resultset.EXPIRATIONDT",
+      "type": "Date String",
+      "description": "Account expiration date in YYYY-MM-DD format."
+    }
+  ],
+  "result_type": "single",
+  "request_locations": [
+    "query",
+    "body"
+  ],
+  "auth_location": "body",
+  "query_parameter_prefix": "param:",
+  "accept_json": true,
+  "curl_insecure": false,
+  "shell_quote_body": true,
+  "has_existing_response": true,
+  "existing_response": {
+    "exec_code": 200,
+    "exec_msg": "Success",
+    "resultset": {
+      "EXECTXT": "User's account is not expired",
+      "ACCOUNTNUMBER": "A000000001",
+      "CURRENTPACKAGE": "Orange Fiber 15",
+      "EXPIRATIONDT": "2026-12-23"
+    }
+  },
+  "mock_response": {
+    "exec_code": 200,
+    "exec_msg": "Success",
+    "resultset": {
+      "EXECTXT": "User's account is not expired",
+      "ACCOUNTNUMBER": "A000000001",
+      "CURRENTPACKAGE": "Orange Fiber 15",
+      "EXPIRATIONDT": "2026-12-23"
+    }
+  },
+  "error_response": {
+    "exec_code": -1004,
+    "exec_msg": "Error"
+  },
+  "processing_rules": [
+    "Both expired and non-expired accounts can return exec_code 200. EXECTXT describes the expiration status.",
+    "ACCOUNTNUMBER can differ from the account identifier supplied in the request.",
+    "HTTP 200 can contain exec_code -1004 with the message Error and no resultset. Always inspect exec_code.",
+    "Send account as param:account in the query string or inside the JSON param object in a GET body."
+  ],
+  "response_examples": [
+    {
+      "name": "Account is not expired",
+      "http_status": 200,
+      "response": {
+        "exec_code": 200,
+        "exec_msg": "Success",
+        "resultset": {
+          "EXECTXT": "User's account is not expired",
+          "ACCOUNTNUMBER": "A000000001",
+          "CURRENTPACKAGE": "Orange Fiber 15",
+          "EXPIRATIONDT": "2026-12-23"
+        }
+      }
+    },
+    {
+      "name": "Account is expired",
+      "http_status": 200,
+      "response": {
+        "exec_code": 200,
+        "exec_msg": "Success",
+        "resultset": {
+          "EXECTXT": "User's account is expired",
+          "ACCOUNTNUMBER": "A000000002",
+          "CURRENTPACKAGE": "Orange Fiber 15",
+          "EXPIRATIONDT": "2026-11-18"
+        }
+      }
+    },
+    {
+      "name": "Request failed",
+      "http_status": 200,
+      "response": {
+        "exec_code": -1004,
+        "exec_msg": "Error"
+      }
+    }
+  ],
+  "error_codes": [
+    {
+      "code": 200,
+      "http_status": 200,
+      "message": "Account information returned successfully, including expired accounts."
+    },
+    {
+      "code": -1004,
+      "http_status": 200,
+      "message": "Error"
+    }
+  ],
+  "curl_commands": [
+    {
+      "verb": "GET",
+      "description": "Account in the query string",
+      "command": "curl --request GET \\\n  \"https://APIDEV.Orange.com.lr/INT/v1/TripleA/Account?auth:user=api_user&auth:pwd=api_password&param:account=F000001\" \\\n  --header \"Accept: application/json\"",
+      "body": null,
+      "params": {
+        "account": "F000001"
+      }
+    },
+    {
+      "verb": "GET",
+      "description": "Account in a JSON body",
+      "command": "curl --request GET \\\n  \"https://APIDEV.Orange.com.lr/INT/v1/TripleA/Account\" \\\n  --header \"Content-Type: application/json\" \\\n  --header \"Accept: application/json\" \\\n  --data '{\n    \"auth\": {\n      \"user\": \"api_user\",\n      \"pwd\": \"api_password\"\n    },\n    \"param\": {\n      \"account\": \"F000002\"\n    }\n  }'",
+      "body": {
+        "auth": {
+          "user": "api_user",
+          "pwd": "api_password"
+        },
+        "param": {
+          "account": "F000002"
+        }
+      },
+      "params": {
+        "account": "F000002"
+      }
+    }
+  ]
+});
+</script>
+<!-- END TRIPLEA ACCOUNT DOCUMENTATION -->
 </body>
 </html>
